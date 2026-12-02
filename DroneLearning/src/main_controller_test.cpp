@@ -1,53 +1,46 @@
 #include "DroneInputAdapter.h"
-#include "XInputController.h"
+#include "SDLController.h"
 
-#include <conio.h>
-#include <windows.h>
-
-#include <cstdlib>
 #include <chrono>
+#include <cstdlib>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
-#include <string>
+#include <thread>
 
 int main()
 {
-	using drone_learning::ControllerSample;
 	using drone_learning::DroneAction;
 	using drone_learning::DroneInputAdapter;
-	using drone_learning::XInputController;
+	using drone_learning::SDLController;
+	using drone_learning::SDLControllerSample;
 
-	XInputController controller;
+	SDLController controller;
+	if (!controller.IsReady())
+	{
+		std::cerr << "SDL initialization failed: " << controller.Error() << '\n';
+		return EXIT_FAILURE;
+	}
+
 	DroneInputAdapter inputAdapter;
-	ControllerSample sample;
-	std::uint32_t controllerIndex = 0;
+	SDLControllerSample sample;
 	auto lastDisplay = std::chrono::steady_clock::now() - std::chrono::seconds(1);
 
-	std::cout << "XInput controller test. Press Q to quit.\n";
-	std::cout << "Mapping: left Y=throttle, left X=yaw, right X=roll, right Y=pitch.\n"
-		<< "Scanning XInput slots 0-3; values refresh every 100 ms.\n";
+	std::cout << "SDL controller test. Stop with Ctrl+C.\n"
+		<< "Mapping: left Y=throttle, left X=yaw, right X=roll, right Y=pitch.\n"
+		<< "SDL joysticks detected: " << controller.JoystickCount() << "\n";
 
 	while (true)
 	{
-		if (_kbhit())
-		{
-			const int key = _getch();
-			if (key == 'q' || key == 'Q')
-			{
-				break;
-			}
-		}
-
 		const auto now = std::chrono::steady_clock::now();
 		if (now - lastDisplay >= std::chrono::milliseconds(100))
 		{
 			std::ostringstream line;
 			line << std::fixed << std::setprecision(2);
-			if (controller.PollFirstConnected(controllerIndex, sample))
+			if (controller.PollFirstConnected(sample))
 			{
 				const DroneAction action = inputAdapter.Adapt(sample.rawInput);
-				line << "slot " << controllerIndex
+				line << "SDL slot " << sample.joystickIndex << " | " << sample.name
 					<< " | raw T " << std::setw(5) << sample.rawInput.throttle
 					<< " Y " << std::setw(5) << sample.rawInput.yaw
 					<< " R " << std::setw(5) << sample.rawInput.roll
@@ -61,16 +54,13 @@ int main()
 			}
 			else
 			{
-				line << "No XInput controller detected in slots 0-3";
+				line << "No SDL-mapped game controller; joysticks detected: "
+					<< controller.JoystickCount();
 			}
-			std::cout << '\r' << std::left << std::setw(120) << line.str()
+			std::cout << '\r' << std::left << std::setw(140) << line.str()
 				<< std::right << std::flush;
 			lastDisplay = now;
 		}
-
-		Sleep(16);
+		std::this_thread::sleep_for(std::chrono::milliseconds(16));
 	}
-
-	std::cout << "\nController test ended.\n";
-	return EXIT_SUCCESS;
 }

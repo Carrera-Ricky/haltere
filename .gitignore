@@ -27,6 +27,7 @@ runs/
 # locally built DroneLearning executables and rollout output
 DroneLearning/*.exe
 DroneLearning/*.csv
+DroneLearning/build*/
 
 # agent worktrees
 .claude/worktrees/
