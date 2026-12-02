@@ -6,6 +6,7 @@
 #include <string>
 
 struct _SDL_GameController;
+struct _SDL_Joystick;
 
 namespace drone_learning
 {
@@ -16,6 +17,8 @@ namespace drone_learning
 		float rightTrigger = 0.0f;
 		std::uint32_t joystickIndex = 0;
 		std::string name;
+		bool mapped = false;
+		int axisCount = 0;
 	};
 
 	class SDLController
@@ -33,10 +36,12 @@ namespace drone_learning
 
 	private:
 		bool OpenFirstController();
+		bool OpenFirstJoystick();
 		static float NormalizeStick(std::int16_t value, std::int16_t deadzone);
 		static float NormalizeTrigger(std::int16_t value);
 
 		_SDL_GameController* m_controller = nullptr;
+		_SDL_Joystick* m_joystick = nullptr;
 		std::uint32_t m_joystickIndex = 0;
 		std::string m_name;
 		std::string m_error;

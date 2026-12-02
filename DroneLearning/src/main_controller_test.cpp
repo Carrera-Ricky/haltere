@@ -40,7 +40,9 @@ int main()
 			if (controller.PollFirstConnected(sample))
 			{
 				const DroneAction action = inputAdapter.Adapt(sample.rawInput);
-				line << "SDL slot " << sample.joystickIndex << " | " << sample.name
+				line << "SDL " << (sample.mapped ? "mapped" : "raw")
+					<< " slot " << sample.joystickIndex << " | " << sample.name
+					<< " axes " << sample.axisCount
 					<< " | raw T " << std::setw(5) << sample.rawInput.throttle
 					<< " Y " << std::setw(5) << sample.rawInput.yaw
 					<< " R " << std::setw(5) << sample.rawInput.roll
@@ -54,7 +56,7 @@ int main()
 			}
 			else
 			{
-				line << "No SDL-mapped game controller; joysticks detected: "
+				line << "No SDL joystick available; joysticks detected: "
 					<< controller.JoystickCount();
 			}
 			std::cout << '\r' << std::left << std::setw(140) << line.str()
