@@ -24,5 +24,9 @@ runs/
 .torch-install.log
 .deps-install.log
 
+# locally built DroneLearning executables and rollout output
+DroneLearning/*.exe
+DroneLearning/*.csv
+
 # agent worktrees
 .claude/worktrees/
